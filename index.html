@@ -2,7 +2,10 @@
 <html lang="it" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1014" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>FATUM — Dashboard &amp; Calendarizzazione 2026–2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -90,29 +93,33 @@
           </button>
         </div>
       </div>
-
-      <!-- NAVIGATION TABS -->
-      <nav class="nav-bar" aria-label="Viste principali">
-        <div class="nav-tabs" role="tablist">
-          <button type="button" class="nav-tab active" data-view="list" role="tab" aria-selected="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <span>Lista &amp; Mesi</span>
-          </button>
-          <button type="button" class="nav-tab" data-view="calendar" role="tab" aria-selected="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>Calendario</span>
-          </button>
-          <button type="button" class="nav-tab" data-view="banners" role="tab" aria-selected="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-            <span>Striscioni &amp; Frasi</span>
-          </button>
-          <button type="button" class="nav-tab" data-view="team" role="tab" aria-selected="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>6 Dicembre &amp; Disponibilità</span>
-          </button>
-        </div>
-      </nav>
     </header>
+
+    <!-- NAVIGATION TABS (top bar on desktop, fixed bottom bar on mobile) -->
+    <nav class="nav-bar" aria-label="Viste principali">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-view="list" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span class="tab-label-desktop">Lista &amp; Mesi</span>
+          <span class="tab-label-mobile">Lista</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="calendar" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="tab-label-desktop">Calendario</span>
+          <span class="tab-label-mobile">Calendario</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="banners" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span class="tab-label-desktop">Striscioni &amp; Frasi</span>
+          <span class="tab-label-mobile">Striscioni</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="team" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="tab-label-desktop">6 Dicembre &amp; Disponibilità</span>
+          <span class="tab-label-mobile">6 Dic</span>
+        </button>
+      </div>
+    </nav>
 
     <main class="main-container">
       <!-- KPI STRIP -->
@@ -121,12 +128,19 @@
       <!-- FILTERS BAR (shared by List & Banners) -->
       <section class="filters-panel" id="filters-panel">
         <div class="filters-top">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="search-input" class="input search-input" placeholder="Cerca attività, frasi, temi, referenti..." />
+          <div class="search-row-mobile">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="search-input" class="input search-input" placeholder="Cerca attività, frasi, temi..." />
+            </div>
+            <button type="button" id="btn-toggle-filters" class="btn btn-secondary btn-filter-toggle" aria-expanded="false" aria-controls="filter-controls">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span>Filtri</span>
+              <span id="filter-badge" class="filter-badge" hidden>0</span>
+            </button>
           </div>
 
-          <div class="filter-controls">
+          <div class="filter-controls" id="filter-controls">
             <select id="filter-month" class="select" aria-label="Filtra per mese">
               <option value="all">Tutti i mesi</option>
             </select>
@@ -168,11 +182,22 @@
         </div>
 
         <div class="calendar-layout">
-          <div class="calendar-board">
-            <div class="cal-weekdays">
-              <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+          <div class="calendar-main-col">
+            <div class="calendar-board">
+              <div class="cal-weekdays">
+                <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
             </div>
-            <div class="cal-grid" id="cal-grid"></div>
+
+            <!-- Mobile Selected Day Agenda -->
+            <div class="side-card cal-day-agenda" id="cal-day-agenda">
+              <div class="side-card-header">
+                <h3 id="cal-selected-day-title">Giorno selezionato</h3>
+                <button type="button" id="btn-add-selected-day" class="btn btn-primary btn-xs">+ Aggiungi</button>
+              </div>
+              <div id="cal-selected-day-list" class="undated-list"></div>
+            </div>
           </div>
 
           <aside class="calendar-sidebar">
@@ -201,6 +226,11 @@
       <!-- VIEW 4: TEAM / 6 DICEMBRE AVAILABILITY -->
       <section id="view-team" class="view-section" hidden></section>
     </main>
+
+    <!-- MOBILE FLOATING ACTION BUTTON -->
+    <button type="button" id="fab-add-task" class="fab-add" aria-label="Nuova attività" title="Nuova attività">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
   </div>
 
   <!-- MODAL: ADD / EDIT TASK -->

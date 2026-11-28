@@ -55,6 +55,7 @@
   let activeStatusFilter = 'all';
   let searchQuery = '';
   let calMonthKey = '2027-01';
+  let selectedCalDate = '';
 
   const $ = (id) => document.getElementById(id);
 
@@ -103,9 +104,15 @@
   }
 
   /* ==================== THEME ==================== */
+  function syncThemeColorMeta(theme) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f2eb' : '#0e1014');
+  }
+
   function initTheme() {
     const saved = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
+    syncThemeColorMeta(saved);
   }
 
   function toggleTheme() {
@@ -113,6 +120,19 @@
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem(STORAGE_THEME_KEY, next);
+    syncThemeColorMeta(next);
+  }
+
+  function updateFilterBadge() {
+    let count = 0;
+    if (activeMonthFilter !== 'all') count++;
+    if (activeStatusFilter !== 'all') count++;
+    if (groupBy !== 'month') count++;
+    const badge = $('filter-badge');
+    if (badge) {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    }
   }
 
   /* ==================== AUTH & STORAGE ==================== */
@@ -606,6 +626,11 @@
     });
 
     const todayIso = new Date().toISOString().slice(0, 10);
+    // Keep selectedCalDate inside current month; default to first dated task or 1st of month
+    if (!selectedCalDate || !selectedCalDate.startsWith(calMonthKey)) {
+      const sortedDates = [...byDate.keys()].sort();
+      selectedCalDate = sortedDates[0] || `${year}-${String(month + 1).padStart(2, '0')}-01`;
+    }
     const cells = [];
 
     for (let i = 0; i < startOffset; i++) {
@@ -616,6 +641,7 @@
       const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const dayTasks = byDate.get(iso) || [];
       const isToday = iso === todayIso;
+      const isSelected = iso === selectedCalDate;
       const chips = dayTasks.map((t) => {
         const cat = catById(t.category);
         return `
@@ -628,13 +654,19 @@
         `;
       }).join('');
 
+      const dots = dayTasks.slice(0, 4).map((t) => {
+        const cat = catById(t.category);
+        return `<span class="cal-dot ${t.status === 'done' ? 'is-done' : ''}" style="background:${cat.color}"></span>`;
+      }).join('');
+
       cells.push(`
-        <div class="cal-cell ${isToday ? 'is-today' : ''}" data-cal-date="${iso}">
+        <div class="cal-cell ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''} ${dayTasks.length ? 'has-events' : ''}" data-cal-date="${iso}">
           <div class="cal-day-num">
             <span>${day}</span>
             <span class="cal-day-add" title="Aggiungi in questa data">+</span>
           </div>
           ${chips}
+          ${dots ? `<div class="cal-dots" aria-hidden="true">${dots}</div>` : ''}
         </div>
       `);
     }
@@ -646,6 +678,25 @@
     }
 
     $('cal-grid').innerHTML = cells.join('');
+
+    // Selected day agenda panel (mobile-first readability)
+    const selectedTasks = byDate.get(selectedCalDate) || [];
+    $('cal-selected-day-title').textContent = formatItalianDate(selectedCalDate);
+    $('cal-selected-day-list').innerHTML = selectedTasks.length
+      ? selectedTasks.map((t) => {
+          const cat = catById(t.category);
+          return `
+            <div class="undated-card" style="border-left-color:${cat.color}" data-cal-task="${escapeHtml(t.id)}">
+              <div class="undated-title">${escapeHtml(t.title)}</div>
+              ${t.quote ? `<div class="undated-quote">${escapeHtml(t.quote)}</div>` : ''}
+              <div class="undated-meta">
+                <span style="color:${cat.color}">${escapeHtml(cat.label)}</span>
+                <span>${STATUS_LABELS[t.status]}</span>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="side-hint">Nessuna attività fissata per questo giorno. Tocca "+ Aggiungi" per crearne una.</p>';
 
     // Sidebar undated
     $('cal-undated-list').innerHTML = undated.length
@@ -917,12 +968,28 @@
       inp.focus();
     });
 
-    // Topbar
+    // Topbar & FAB
     $('btn-add-task').addEventListener('click', () => openTaskModal());
+    $('fab-add-task').addEventListener('click', () => {
+      if (currentView === 'calendar') {
+        openTaskModal(null, { month: calMonthKey, date: selectedCalDate || '' });
+      } else if (currentView === 'team') {
+        openMemberModal();
+      } else {
+        openTaskModal();
+      }
+    });
     $('btn-theme').addEventListener('click', toggleTheme);
     $('btn-settings').addEventListener('click', openSettingsModal);
     $('btn-logout').addEventListener('click', logout);
     $('btn-sync-quick').addEventListener('click', () => pushToGitHub());
+
+    // Mobile filter drawer toggle
+    $('btn-toggle-filters').addEventListener('click', () => {
+      const panel = $('filters-panel');
+      const isOpen = panel.classList.toggle('filters-open');
+      $('btn-toggle-filters').setAttribute('aria-expanded', String(isOpen));
+    });
 
     // View tabs
     document.querySelectorAll('.nav-tab').forEach((tab) => {
@@ -947,10 +1014,12 @@
     });
     $('filter-month').addEventListener('change', (e) => {
       activeMonthFilter = e.target.value;
+      updateFilterBadge();
       renderListView();
     });
     $('filter-status').addEventListener('change', (e) => {
       activeStatusFilter = e.target.value;
+      updateFilterBadge();
       renderListView();
     });
     $('group-toggle').addEventListener('click', (e) => {
@@ -958,6 +1027,7 @@
       if (!btn) return;
       groupBy = btn.dataset.group;
       $('group-toggle').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      updateFilterBadge();
       renderListView();
     });
     $('category-pills').addEventListener('click', (e) => {
@@ -1034,6 +1104,9 @@
       renderCalendarView();
     });
     $('btn-add-cal-month').addEventListener('click', () => openTaskModal(null, { month: calMonthKey }));
+    $('btn-add-selected-day').addEventListener('click', () => {
+      openTaskModal(null, { month: calMonthKey, date: selectedCalDate || '' });
+    });
 
     $('view-calendar').addEventListener('click', (e) => {
       const taskChip = e.target.closest('[data-cal-task]');
@@ -1045,7 +1118,18 @@
       const cell = e.target.closest('[data-cal-date]');
       if (cell) {
         const iso = cell.dataset.calDate;
-        openTaskModal(null, { month: iso.slice(0, 7), date: iso });
+        const isMobile = window.matchMedia('(max-width: 720px)').matches;
+        if (isMobile) {
+          if (selectedCalDate === iso) {
+            openTaskModal(null, { month: iso.slice(0, 7), date: iso });
+          } else {
+            selectedCalDate = iso;
+            renderCalendarView();
+          }
+        } else {
+          selectedCalDate = iso;
+          openTaskModal(null, { month: iso.slice(0, 7), date: iso });
+        }
       }
     });
 
