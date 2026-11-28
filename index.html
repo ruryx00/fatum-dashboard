@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FATUM — Dashboard &amp; Calendarizzazione 2026–2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PASSWORD GATE -->
+  <div id="lock-screen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-backdrop"></div>
+    <div class="lock-card" id="lock-card">
+      <div class="lock-emblem" aria-hidden="true">
+        <span>F</span>
+      </div>
+      <h1 id="lock-title" class="brand-serif">FATUM</h1>
+      <p class="lock-subtitle">Calendarizzazione Operativa 2026–2027</p>
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <label for="lock-password" class="sr-only">Password di accesso</label>
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="lock-password"
+            class="input lock-input"
+            placeholder="Inserisci la password..."
+            inputmode="numeric"
+            required
+            autofocus
+          />
+          <button type="button" id="toggle-pass" class="icon-btn pass-toggle" title="Mostra/Nascondi password" aria-label="Mostra o nascondi password">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <label class="remember-row">
+          <input type="checkbox" id="remember-session" checked />
+          <span>Ricorda accesso su questo dispositivo</span>
+        </label>
+        <p id="lock-error" class="lock-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full">Accedi alla Dashboard</button>
+      </form>
+      <p class="lock-footer">Area riservata al gruppo &bull; Dati protetti</p>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">F</div>
+          <div>
+            <div class="brand-row">
+              <h1 class="brand-serif brand-name">FATUM</h1>
+              <span class="badge-year">2026–2027</span>
+            </div>
+            <p class="brand-sub">Calendarizzazione Militante &amp; Piano Operativo</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-sync-quick" class="btn btn-ghost btn-sm" title="Sincronizza con GitHub" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Sync</span>
+          </button>
+          <button type="button" id="btn-add-task" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nuova attività</span>
+          </button>
+          <button type="button" id="btn-theme" class="icon-btn" title="Cambia tema Chiaro/Scuro" aria-label="Cambia tema">
+            <svg id="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-settings" class="icon-btn" title="Dati, Export e Sincronizzazione" aria-label="Impostazioni e dati">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-logout" class="icon-btn" title="Blocca dashboard" aria-label="Blocca dashboard">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="nav-bar" aria-label="Viste principali">
+        <div class="nav-tabs" role="tablist">
+          <button type="button" class="nav-tab active" data-view="list" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Lista &amp; Mesi</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="calendar" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Calendario</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="banners" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Striscioni &amp; Frasi</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="team" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>6 Dicembre &amp; Disponibilità</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- KPI STRIP -->
+      <section class="stats-grid" id="stats-grid" aria-label="Riepilogo avanzamento"></section>
+
+      <!-- FILTERS BAR (shared by List & Banners) -->
+      <section class="filters-panel" id="filters-panel">
+        <div class="filters-top">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-input" class="input search-input" placeholder="Cerca attività, frasi, temi, referenti..." />
+          </div>
+
+          <div class="filter-controls">
+            <select id="filter-month" class="select" aria-label="Filtra per mese">
+              <option value="all">Tutti i mesi</option>
+            </select>
+            <select id="filter-status" class="select" aria-label="Filtra per stato">
+              <option value="all">Tutti gli stati</option>
+              <option value="todo">Da fare</option>
+              <option value="in_progress">In corso</option>
+              <option value="done">Completate</option>
+            </select>
+            <div class="segmented" id="group-toggle" role="group" aria-label="Raggruppa per">
+              <button type="button" class="seg-btn active" data-group="month">Per Mese</button>
+              <button type="button" class="seg-btn" data-group="category">Per Categoria</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="category-pills" id="category-pills" role="group" aria-label="Filtra per categoria"></div>
+      </section>
+
+      <!-- VIEW 1: LIST VIEW -->
+      <section id="view-list" class="view-section active"></section>
+
+      <!-- VIEW 2: CALENDAR VIEW -->
+      <section id="view-calendar" class="view-section" hidden>
+        <div class="calendar-toolbar">
+          <div class="cal-nav">
+            <button type="button" id="cal-prev" class="icon-btn" title="Mese precedente" aria-label="Mese precedente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="cal-title-wrap">
+              <h2 id="cal-month-title" class="brand-serif cal-month-title">Gennaio 2027</h2>
+              <span id="cal-month-theme" class="cal-month-theme"></span>
+            </div>
+            <button type="button" id="cal-next" class="icon-btn" title="Mese successivo" aria-label="Mese successivo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="cal-quick-months" id="cal-quick-months"></div>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="calendar-board">
+            <div class="cal-weekdays">
+              <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+
+          <aside class="calendar-sidebar">
+            <div class="side-card">
+              <div class="side-card-header">
+                <h3>Attività del mese senza data</h3>
+                <button type="button" id="btn-add-cal-month" class="btn btn-ghost btn-xs">+ Aggiungi</button>
+              </div>
+              <p class="side-hint">Clicca un'attività per modificarla o assegnarle una data sul calendario.</p>
+              <div id="cal-undated-list" class="undated-list"></div>
+            </div>
+
+            <div class="side-card">
+              <div class="side-card-header">
+                <h3>Prossime date fissate</h3>
+              </div>
+              <div id="cal-dated-list" class="undated-list"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BANNERS GALLERY -->
+      <section id="view-banners" class="view-section" hidden></section>
+
+      <!-- VIEW 4: TEAM / 6 DICEMBRE AVAILABILITY -->
+      <section id="view-team" class="view-section" hidden></section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TASK -->
+  <div id="task-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="task-modal-title" class="brand-serif">Nuova Attività</h2>
+        <button type="button" class="icon-btn modal-close" data-close="task-modal" aria-label="Chiudi">&times;</button>
+      </div>
+      <form id="task-form" class="modal-form">
+        <input type="hidden" id="task-id" />
+
+        <div class="form-group">
+          <label for="task-title">Titolo attività *</label>
+          <input type="text" id="task-title" class="input" required placeholder="Es. Riunione di formazione con Raido" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-month">Mese *</label>
+            <select id="task-month" class="select" required></select>
+          </div>
+          <div class="form-group">
+            <label for="task-date">Data specifica (opzionale)</label>
+            <input type="date" id="task-date" class="input" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-category">Categoria *</label>
+            <select id="task-category" class="select" required></select>
+          </div>
+          <div class="form-group">
+            <label for="task-status">Stato</label>
+            <select id="task-status" class="select">
+              <option value="todo">Da fare</option>
+              <option value="in_progress">In corso</option>
+              <option value="done">Completata</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-quote">Testo Striscione / Citazione (opzionale)</label>
+          <textarea id="task-quote" class="input textarea" rows="3" placeholder='Es. "Fatti non foste per viver come bruti"'></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-assignee">Referenti / Coinvolti (opzionale)</label>
+            <input type="text" id="task-assignee" class="input" placeholder="Es. Pierluca, Raido" />
+          </div>
+          <div class="form-group">
+            <label for="task-notes">Note operative (opzionale)</label>
+            <input type="text" id="task-notes" class="input" placeholder="Es. 4 manifesti in fila diversi" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-task" class="btn btn-danger" hidden>Elimina</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close="task-modal">Annulla</button>
+            <button type="submit" class="btn btn-primary">Salva</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT MONTH THEME -->
+  <div id="month-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="month-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="month-modal-title" class="brand-serif">Modifica Tema Mensile</h2>
+        <button type="button" class="icon-btn modal-close" data-close="month-modal" aria-label="Chiudi">&times;</button>
+      </div>
+      <form id="month-form" class="modal-form">
+        <input type="hidden" id="month-key" />
+        <div class="form-group">
+          <label for="month-theme-input">Tema del mese</label>
+          <input type="text" id="month-theme-input" class="input" placeholder="Es. Ulisse, Nietzsche, Eroismo..." />
+        </div>
+        <div class="form-group">
+          <label for="month-desc-input">Note / Sottotitolo (opzionale)</label>
+          <textarea id="month-desc-input" class="input textarea" rows="2" placeholder="Obiettivi generali del mese..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <span></span>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close="month-modal">Annulla</button>
+            <button type="submit" class="btn btn-primary">Salva Tema</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT AVAILABILITY MEMBER -->
+  <div id="member-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="member-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="member-modal-title" class="brand-serif">Disponibilità Militante</h2>
+        <button type="button" class="icon-btn modal-close" data-close="member-modal" aria-label="Chiudi">&times;</button>
+      </div>
+      <form id="member-form" class="modal-form">
+        <input type="hidden" id="member-id" />
+        <div class="form-group">
+          <label for="member-name">Nome *</label>
+          <input type="text" id="member-name" class="input" required placeholder="Es. Pierluca" />
+        </div>
+        <div class="form-group">
+          <label for="member-status">Stato disponibilità</label>
+          <select id="member-status" class="select">
+            <option value="confirmed">Disponibile / Confermato</option>
+            <option value="partial">Disponibilità parziale</option>
+            <option value="pending">In attesa / Da confermare</option>
+            <option value="no_reply">Non pervenuta risposta</option>
+            <option value="unavailable">Assente / Fuori</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="member-note">Risposta / Note</label>
+          <textarea id="member-note" class="input textarea" rows="2" placeholder='Es. "venerdì o sabato sera"'></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-member" class="btn btn-danger" hidden>Rimuovi</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close="member-modal">Annulla</button>
+            <button type="submit" class="btn btn-primary">Salva</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS / DATA / GITHUB SYNC -->
+  <div id="settings-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="brand-serif">Gestione Dati &amp; Sincronizzazione</h2>
+        <button type="button" class="icon-btn modal-close" data-close="settings-modal" aria-label="Chiudi">&times;</button>
+      </div>
+      <div class="modal-body-stack">
+        <div class="settings-block">
+          <h3>Backup &amp; Esportazione</h3>
+          <p class="settings-desc">Tutte le modifiche sono salvate automaticamente nel browser. Puoi esportare i dati in JSON (per condividerli) o in Markdown aggiornato.</p>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn btn-secondary">Esporta JSON</button>
+            <button type="button" id="btn-export-md" class="btn btn-secondary">Esporta Markdown (.md)</button>
+            <label class="btn btn-secondary file-btn">
+              Importa JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <h3>Sincronizzazione condivisa via GitHub (opzionale)</h3>
+          <p class="settings-desc">
+            Collega un <strong>Fine-grained Personal Access Token</strong> (permesso <code>Contents: Read and write</code> sul repo) per salvare i dati cifrati direttamente su GitHub e condividerli automaticamente con tutto il gruppo. Il token resta salvato solo su questo dispositivo.
+          </p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gh-owner">Owner GitHub</label>
+              <input type="text" id="gh-owner" class="input" placeholder="username" />
+            </div>
+            <div class="form-group">
+              <label for="gh-repo">Repository</label>
+              <input type="text" id="gh-repo" class="input" placeholder="fatum-dashboard" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gh-branch">Branch</label>
+              <input type="text" id="gh-branch" class="input" value="main" />
+            </div>
+            <div class="form-group">
+              <label for="gh-token">GitHub Token</label>
+              <input type="password" id="gh-token" class="input" placeholder="github_pat_..." />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-gh-save" class="btn btn-primary btn-sm">Salva configurazione</button>
+            <button type="button" id="btn-gh-push" class="btn btn-secondary btn-sm">Pubblica modifiche su GitHub</button>
+            <button type="button" id="btn-gh-pull" class="btn btn-ghost btn-sm">Ricarica da GitHub</button>
+          </div>
+          <p id="gh-sync-status" class="sync-status"></p>
+        </div>
+
+        <div class="settings-block settings-danger">
+          <h3>Ripristino</h3>
+          <p class="settings-desc">Riporta calendario e attività allo stato iniziale importato dal file <code>calendarizzazione mensile 2027.md</code>.</p>
+          <button type="button" id="btn-reset-data" class="btn btn-danger btn-sm">Ripristina dati originali</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="crypto.js"></script>
+  <script src="seed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
