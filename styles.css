@@ -1893,3 +1893,260 @@ html, body {
     border-radius: 18px;
   }
 }
+
+/* ==================== RBAC & USER MANAGEMENT ==================== */
+.lock-mode-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.role-badge.role-superadmin {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--border-strong);
+}
+
+.role-badge.role-viewer {
+  background: rgba(82, 148, 232, 0.14);
+  color: #6aa7f5;
+  border-color: rgba(82, 148, 232, 0.35);
+}
+
+.role-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 15px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.role-banner.banner-viewer {
+  border-color: rgba(82, 148, 232, 0.32);
+  background: linear-gradient(90deg, rgba(82, 148, 232, 0.12), var(--bg-card) 65%);
+}
+
+.role-banner.banner-legacy {
+  border-color: var(--border-strong);
+  background: linear-gradient(90deg, var(--accent-soft), var(--bg-card) 65%);
+}
+
+.role-banner.banner-dirty {
+  border-color: rgba(229, 169, 60, 0.4);
+  background: linear-gradient(90deg, var(--warning-soft), var(--bg-card) 65%);
+}
+
+.role-banner-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.role-banner-copy strong {
+  color: var(--text);
+}
+
+.role-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.modal-lg {
+  max-width: 660px;
+}
+
+/* Read-only mode polish */
+body.is-readonly .cal-day-add {
+  display: none !important;
+}
+
+body.is-readonly .task-check {
+  cursor: default;
+  pointer-events: none;
+}
+
+body.is-readonly .task-title {
+  cursor: pointer;
+}
+
+.detail-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-quote {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-subtle);
+  border-radius: 0 8px 8px 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.detail-field {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.detail-field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+  margin-bottom: 3px;
+}
+
+/* User management cards */
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.user-card.is-superadmin {
+  border-color: var(--border-strong);
+  background: linear-gradient(90deg, var(--accent-soft), var(--bg-subtle) 60%);
+}
+
+.user-card.is-inactive {
+  opacity: 0.62;
+}
+
+.user-card-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.user-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.user-card-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.user-card-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.user-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.user-inline-form {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-pill-active {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(52, 184, 133, 0.35);
+}
+
+.status-pill-disabled {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(224, 90, 71, 0.35);
+}
+
+.helper-callout {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.helper-callout strong {
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .role-badge-text {
+    display: none;
+  }
+
+  .role-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .user-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .user-card-actions {
+    justify-content: flex-end;
+  }
+}
+
+

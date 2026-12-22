@@ -23,6 +23,18 @@
       <h1 id="lock-title" class="brand-serif">FATUM</h1>
       <p class="lock-subtitle">Calendarizzazione Operativa 2026–2027</p>
       <form id="lock-form" class="lock-form" autocomplete="off">
+        <div id="lock-username-group" class="form-group" hidden>
+          <label for="lock-username" class="sr-only">Nome utente</label>
+          <input
+            type="text"
+            id="lock-username"
+            class="input"
+            placeholder="Nome utente (es. admin o militanti)"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+          />
+        </div>
         <label for="lock-password" class="sr-only">Password di accesso</label>
         <div class="password-wrap">
           <input
@@ -30,7 +42,7 @@
             id="lock-password"
             class="input lock-input"
             placeholder="Inserisci la password..."
-            inputmode="numeric"
+            autocomplete="current-password"
             required
             autofocus
           />
@@ -41,6 +53,7 @@
             </svg>
           </button>
         </div>
+        <p id="lock-mode-hint" class="lock-mode-hint"></p>
         <label class="remember-row">
           <input type="checkbox" id="remember-session" checked />
           <span>Ricorda accesso su questo dispositivo</span>
@@ -48,7 +61,7 @@
         <p id="lock-error" class="lock-error" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary btn-full">Accedi alla Dashboard</button>
       </form>
-      <p class="lock-footer">Area riservata al gruppo &bull; Dati protetti</p>
+      <p class="lock-footer">Area riservata al gruppo &bull; Accesso per ruoli protetto</p>
     </div>
   </div>
 
@@ -68,11 +81,21 @@
         </div>
 
         <div class="topbar-actions">
-          <button type="button" id="btn-sync-quick" class="btn btn-ghost btn-sm" title="Sincronizza con GitHub" hidden>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-            <span>Sync</span>
+          <span id="role-badge" class="role-badge" hidden></span>
+          <button type="button" id="btn-refresh-remote" class="icon-btn" title="Ricarica ultimi dati pubblicati" aria-label="Ricarica dati" hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
           </button>
-          <button type="button" id="btn-add-task" class="btn btn-primary">
+          <button type="button" id="btn-sync-quick" class="btn btn-ghost btn-sm" title="Pubblica su GitHub" hidden data-admin-only>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Pubblica</span>
+          </button>
+          <button type="button" id="btn-users" class="icon-btn" title="Gestione Utenti e Ruoli" aria-label="Gestione Utenti" hidden data-admin-only>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-add-task" class="btn btn-primary" data-admin-only>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Nuova attività</span>
           </button>
@@ -122,6 +145,9 @@
     </nav>
 
     <main class="main-container">
+      <!-- ROLE / STATUS BANNER -->
+      <section id="role-banner" class="role-banner" hidden></section>
+
       <!-- KPI STRIP -->
       <section class="stats-grid" id="stats-grid" aria-label="Riepilogo avanzamento"></section>
 
@@ -194,7 +220,7 @@
             <div class="side-card cal-day-agenda" id="cal-day-agenda">
               <div class="side-card-header">
                 <h3 id="cal-selected-day-title">Giorno selezionato</h3>
-                <button type="button" id="btn-add-selected-day" class="btn btn-primary btn-xs">+ Aggiungi</button>
+                <button type="button" id="btn-add-selected-day" class="btn btn-primary btn-xs" data-admin-only>+ Aggiungi</button>
               </div>
               <div id="cal-selected-day-list" class="undated-list"></div>
             </div>
@@ -204,9 +230,9 @@
             <div class="side-card">
               <div class="side-card-header">
                 <h3>Attività del mese senza data</h3>
-                <button type="button" id="btn-add-cal-month" class="btn btn-ghost btn-xs">+ Aggiungi</button>
+                <button type="button" id="btn-add-cal-month" class="btn btn-ghost btn-xs" data-admin-only>+ Aggiungi</button>
               </div>
-              <p class="side-hint">Clicca un'attività per modificarla o assegnarle una data sul calendario.</p>
+              <p class="side-hint" id="cal-undated-hint">Clicca un'attività per modificarla o assegnarle una data sul calendario.</p>
               <div id="cal-undated-list" class="undated-list"></div>
             </div>
 
@@ -228,7 +254,7 @@
     </main>
 
     <!-- MOBILE FLOATING ACTION BUTTON -->
-    <button type="button" id="fab-add-task" class="fab-add" aria-label="Nuova attività" title="Nuova attività">
+    <button type="button" id="fab-add-task" class="fab-add" aria-label="Nuova attività" title="Nuova attività" data-admin-only>
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
   </div>
@@ -367,6 +393,28 @@
     </div>
   </div>
 
+  <!-- MODAL: READ-ONLY TASK DETAIL (FOR VIEWERS) -->
+  <div id="task-detail-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="task-detail-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="task-detail-title" class="brand-serif">Dettaglio Attività</h2>
+        <button type="button" class="icon-btn modal-close" data-close="task-detail-modal" aria-label="Chiudi">&times;</button>
+      </div>
+      <div id="task-detail-body" class="modal-body-stack"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER MANAGEMENT (SUPER USER ONLY) -->
+  <div id="users-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="users-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="users-modal-title" class="brand-serif">Gestione Utenti &amp; Ruoli</h2>
+        <button type="button" class="icon-btn modal-close" data-close="users-modal" aria-label="Chiudi">&times;</button>
+      </div>
+      <div id="users-modal-body" class="modal-body-stack"></div>
+    </div>
+  </div>
+
   <!-- MODAL: SETTINGS / DATA / GITHUB SYNC -->
   <div id="settings-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="modal-card">
@@ -375,28 +423,41 @@
         <button type="button" class="icon-btn modal-close" data-close="settings-modal" aria-label="Chiudi">&times;</button>
       </div>
       <div class="modal-body-stack">
-        <div class="settings-block">
-          <h3>Backup &amp; Esportazione</h3>
-          <p class="settings-desc">Tutte le modifiche sono salvate automaticamente nel browser. Puoi esportare i dati in JSON (per condividerli) o in Markdown aggiornato.</p>
+        <div class="settings-block" id="settings-viewer-block" hidden>
+          <h3>Consultazione &amp; Aggiornamento</h3>
+          <p class="settings-desc">Il tuo account è in <strong>sola lettura</strong>. Le modifiche e la gestione degli utenti sono riservate al Super User.</p>
           <div class="btn-row">
-            <button type="button" id="btn-export-json" class="btn btn-secondary">Esporta JSON</button>
-            <button type="button" id="btn-export-md" class="btn btn-secondary">Esporta Markdown (.md)</button>
-            <label class="btn btn-secondary file-btn">
+            <button type="button" id="btn-viewer-refresh" class="btn btn-primary btn-sm">Ricarica dati pubblicati</button>
+            <button type="button" id="btn-viewer-export-md" class="btn btn-secondary btn-sm">Esporta Markdown (.md)</button>
+          </div>
+        </div>
+
+        <div class="settings-block" data-admin-only>
+          <h3>Backup &amp; Esportazione</h3>
+          <p class="settings-desc">Tutte le modifiche sono salvate automaticamente nel browser. Puoi esportare i dati in chiaro (JSON / Markdown) oppure scaricare il pacchetto cifrato aggiornato per GitHub Pages.</p>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm">Esporta JSON</button>
+            <button type="button" id="btn-export-md" class="btn btn-secondary btn-sm">Esporta Markdown (.md)</button>
+            <label class="btn btn-secondary btn-sm file-btn">
               Importa JSON
               <input type="file" id="input-import-json" accept=".json,application/json" hidden />
             </label>
           </div>
+          <div class="btn-row">
+            <button type="button" id="btn-export-enc" class="btn btn-ghost btn-sm">Scarica data.enc.json</button>
+            <button type="button" id="btn-export-seed" class="btn btn-ghost btn-sm">Scarica seed.js (v2)</button>
+          </div>
         </div>
 
-        <div class="settings-block">
-          <h3>Sincronizzazione condivisa via GitHub (opzionale)</h3>
+        <div class="settings-block" data-admin-only>
+          <h3>Sincronizzazione condivisa via GitHub (Super User)</h3>
           <p class="settings-desc">
-            Collega un <strong>Fine-grained Personal Access Token</strong> (permesso <code>Contents: Read and write</code> sul repo) per salvare i dati cifrati direttamente su GitHub e condividerli automaticamente con tutto il gruppo. Il token resta salvato solo su questo dispositivo.
+            Solo il Super User possiede il <strong>Fine-grained Personal Access Token</strong> (permesso <code>Contents: Read and write</code> sul repo). Quando pubblichi, <code>data.enc.json</code> viene aggiornato su GitHub per tutti i lettori. Il token resta salvato solo su questo dispositivo.
           </p>
           <div class="form-row">
             <div class="form-group">
               <label for="gh-owner">Owner GitHub</label>
-              <input type="text" id="gh-owner" class="input" placeholder="username" />
+              <input type="text" id="gh-owner" class="input" placeholder="ruryx00" />
             </div>
             <div class="form-group">
               <label for="gh-repo">Repository</label>
@@ -415,15 +476,15 @@
           </div>
           <div class="btn-row">
             <button type="button" id="btn-gh-save" class="btn btn-primary btn-sm">Salva configurazione</button>
-            <button type="button" id="btn-gh-push" class="btn btn-secondary btn-sm">Pubblica modifiche su GitHub</button>
+            <button type="button" id="btn-gh-push" class="btn btn-secondary btn-sm">Pubblica su GitHub</button>
             <button type="button" id="btn-gh-pull" class="btn btn-ghost btn-sm">Ricarica da GitHub</button>
           </div>
           <p id="gh-sync-status" class="sync-status"></p>
         </div>
 
-        <div class="settings-block settings-danger">
+        <div class="settings-block settings-danger" data-admin-only>
           <h3>Ripristino</h3>
-          <p class="settings-desc">Riporta calendario e attività allo stato iniziale importato dal file <code>calendarizzazione mensile 2027.md</code>.</p>
+          <p class="settings-desc">Riporta calendario e attività allo stato iniziale importato dal file <code>seed.js</code>.</p>
           <button type="button" id="btn-reset-data" class="btn btn-danger btn-sm">Ripristina dati originali</button>
         </div>
       </div>
@@ -434,6 +495,7 @@
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="crypto.js"></script>
+  <script src="auth.js"></script>
   <script src="seed.js"></script>
   <script src="app.js"></script>
 </body>

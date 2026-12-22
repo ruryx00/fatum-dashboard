@@ -80,6 +80,29 @@
     return s;
   }
 
+  function fromHex(hex) {
+    const clean = String(hex || '').trim();
+    if (!clean || clean.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(clean)) {
+      throw new Error('Formato esadecimale non valido');
+    }
+    const out = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = parseInt(clean.substr(i * 2, 2), 16);
+    }
+    return out;
+  }
+
+  function constantTimeEqualHex(a, b) {
+    const sa = String(a || '');
+    const sb = String(b || '');
+    if (sa.length !== sb.length || sa.length === 0) return false;
+    let diff = 0;
+    for (let i = 0; i < sa.length; i++) {
+      diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
   function toBase64(bytes) {
     let bin = '';
     const chunk = 0x8000;
@@ -155,6 +178,19 @@
     return sha256Bytes(concatBytes(encoder.encode('fatum-mac-v1:'), keyBytes, ivBytes, ctBytes)).subarray(0, 16);
   }
 
+  function computeTagV2(keyBytes, ivBytes, ctBytes, contextStr) {
+    return sha256Bytes(
+      concatBytes(
+        encoder.encode('fatum-mac-v2:'),
+        encoder.encode(String(contextStr || '')),
+        encoder.encode(':'),
+        keyBytes,
+        ivBytes,
+        ctBytes
+      )
+    ).subarray(0, 16);
+  }
+
   function encryptJSON(obj, keyBytes, customIv) {
     const plainBytes = encoder.encode(JSON.stringify(obj));
     const iv = customIv || randomBytes(16);
@@ -185,6 +221,50 @@
     return JSON.parse(decoder.decode(plainBytes));
   }
 
+  function encryptVaultBlob(obj, keyBytes, contextStr, customIv) {
+    const plainBytes = encoder.encode(JSON.stringify(obj));
+    const iv = customIv || randomBytes(16);
+    const ct = xorStream(plainBytes, keyBytes, iv);
+    const tag = computeTagV2(keyBytes, iv, ct, contextStr);
+    return {
+      v: 2,
+      iv: toBase64(iv),
+      tag: toBase64(tag),
+      ct: toBase64(ct)
+    };
+  }
+
+  function decryptVaultBlob(payload, keyBytes, contextStr) {
+    if (!payload || payload.v !== 2 || !payload.iv || !payload.tag || !payload.ct) {
+      throw new Error('Formato blob cifrato v2 non valido');
+    }
+    const iv = fromBase64(payload.iv);
+    const tag = fromBase64(payload.tag);
+    const ct = fromBase64(payload.ct);
+    const expected = computeTagV2(keyBytes, iv, ct, contextStr);
+    let diff = 0;
+    for (let i = 0; i < 16; i++) diff |= (tag[i] ^ expected[i]);
+    if (diff !== 0) {
+      throw new Error('Verifica integrità fallita');
+    }
+    const plainBytes = xorStream(ct, keyBytes, iv);
+    return JSON.parse(decoder.decode(plainBytes));
+  }
+
+  function computeUserHash(username, saltStr) {
+    const norm = String(username || '').trim().toLowerCase();
+    return toHex(
+      sha256Bytes(
+        concatBytes(
+          encoder.encode('fatum-user-v2:'),
+          encoder.encode(String(saltStr || '')),
+          encoder.encode(':'),
+          encoder.encode(norm)
+        )
+      )
+    );
+  }
+
   const api = {
     sha256Bytes,
     sha256Hex: (s) => toHex(sha256Bytes(s)),
@@ -192,7 +272,15 @@
     passwordVerifier,
     encryptJSON,
     decryptJSON,
-    toHex
+    encryptVaultBlob,
+    decryptVaultBlob,
+    computeUserHash,
+    randomBytes,
+    randomHex: (n = 16) => toHex(randomBytes(n)),
+    generateDEK: () => randomBytes(32),
+    toHex,
+    fromHex,
+    constantTimeEqualHex
   };
 
   if (typeof module !== 'undefined' && module.exports) {
